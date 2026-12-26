@@ -243,6 +243,7 @@
 
   function renderHost() {
     $('host-code').textContent = host.code;
+    renderQr();
     $('s-online').textContent = links.size;
     $('s-remain').textContent = host.lots.length;
     $('s-win').textContent = host.lots.filter((l) => l >= 0).length;
@@ -276,19 +277,48 @@
     show('home');
   }
 
-  async function share() {
-    const url = location.href.split('#')[0] + '#' + host.code;
-    if (navigator.share) {
-      try { await navigator.share({ title: 'みんなでくじ引き', text: `接続コード：${host.code}`, url }); return; }
-      catch (e) { if (e.name === 'AbortError') return; }
+  const joinUrl = () => location.href.split('#')[0] + '#' + host.code;
+
+  let qrUrl = '';
+  function renderQr() {
+    const url = joinUrl();
+    if (url === qrUrl || typeof qrcode === 'undefined') return;
+    const qr = qrcode(0, 'M');
+    qr.addData(url);
+    qr.make();
+    const cell = 8;
+    const margin = 4; // 読み取りに必要な余白（4マス）
+    const count = qr.getModuleCount();
+    const canvas = $('qr');
+    canvas.width = canvas.height = (count + margin * 2) * cell;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#000';
+    for (let y = 0; y < count; y++) {
+      for (let x = 0; x < count; x++) {
+        if (qr.isDark(y, x)) ctx.fillRect((x + margin) * cell, (y + margin) * cell, cell, cell);
+      }
     }
+    qrUrl = url;
+    canvas.hidden = $('qr-note').hidden = false;
+  }
+
+  async function copyLink() {
+    const url = joinUrl();
     try {
       await navigator.clipboard.writeText(url);
-      $('share').textContent = 'リンクをコピーしました';
-      setTimeout(() => { $('share').textContent = '参加用リンクを送る'; }, 2000);
+      $('copy').textContent = 'コピーしました';
+      setTimeout(() => { $('copy').textContent = '参加用リンクをコピー'; }, 2000);
     } catch (e) {
       prompt('このリンクをコピーしてください', url);
     }
+  }
+
+  async function share() {
+    try {
+      await navigator.share({ title: 'みんなでくじ引き', text: `接続コード：${host.code}`, url: joinUrl() });
+    } catch (e) { /* キャンセル時は何もしない */ }
   }
 
   /* ---------- 親：設定フォーム ---------- */
@@ -570,6 +600,8 @@
   $('add-prize').addEventListener('click', () => { addPrize(); updateSummary(); });
   $('setup-form').addEventListener('input', updateSummary);
   $('setup-form').addEventListener('submit', submitSetup);
+  $('copy').addEventListener('click', copyLink);
+  $('share').hidden = !navigator.share;
   $('share').addEventListener('click', share);
   $('toggle-open').addEventListener('click', () => { host.open = !host.open; publish(); });
   $('edit').addEventListener('click', () => {
