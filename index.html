@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d3263a">
+<title>みんなでくじ引き</title>
+<link rel="stylesheet" href="kuji.css">
+</head>
+<body>
+<header class="curtain"><h1>みんなでくじ引き</h1></header>
+<p id="net" class="net" role="status" hidden></p>
+
+<main>
+  <!-- 最初の画面 -->
+  <section id="view-home" class="view" hidden>
+    <form id="join-form" class="card">
+      <h2>くじを引く（子）</h2>
+      <label for="join-code">接続コード（6桁）</label>
+      <input id="join-code" class="code-input" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>
+      <button class="btn primary">参加する</button>
+    </form>
+    <button id="to-setup" class="btn outline" type="button">くじを用意する（親）</button>
+  </section>
+
+  <!-- 親：設定 -->
+  <section id="view-setup" class="view" hidden>
+    <form id="setup-form" class="card">
+      <h2>くじの設定</h2>
+      <label for="total">くじの総数</label>
+      <input id="total" type="number" inputmode="numeric" min="1" max="10000" value="10" required>
+      <fieldset>
+        <legend>あたりの内容と本数</legend>
+        <div id="prizes"></div>
+        <button id="add-prize" class="btn text" type="button">＋ あたりを追加</button>
+      </fieldset>
+      <p id="setup-summary" class="summary" aria-live="polite"></p>
+      <p id="setup-error" class="error" role="alert"></p>
+      <button class="btn primary">この内容でくじを作る</button>
+      <button id="setup-back" class="btn text" type="button">戻る</button>
+    </form>
+  </section>
+
+  <!-- 親：進行 -->
+  <section id="view-host" class="view" hidden>
+    <div class="card center">
+      <p class="caption">接続コード</p>
+      <p id="host-code" class="big-code"></p>
+      <button id="share" class="btn outline" type="button">参加用リンクを送る</button>
+    </div>
+    <div class="stats">
+      <div><strong id="s-online">0</strong><span>接続中</span></div>
+      <div><strong id="s-remain">0</strong><span>残りくじ</span></div>
+      <div><strong id="s-win">0</strong><span>残りあたり</span></div>
+    </div>
+    <button id="toggle-open" class="btn primary" type="button"></button>
+    <div class="card"><h2>あたりの残り</h2><ul id="host-prizes" class="list"></ul></div>
+    <div class="card"><h2>だれが何を引いたか</h2><ul id="host-feed" class="list"></ul></div>
+    <div class="card"><h2>参加者</h2><ul id="host-players" class="list"></ul></div>
+    <button id="edit" class="btn outline" type="button">設定を変えて新しいくじにする</button>
+    <button id="close-room" class="btn text" type="button">部屋を閉じる</button>
+  </section>
+
+  <!-- 子 -->
+  <section id="view-child" class="view" hidden>
+    <p class="room-info"><span id="child-name"></span><span>コード <b id="child-code"></b></span></p>
+    <div id="stage" class="stage">
+      <div class="ticket" id="ticket" aria-live="assertive">
+        <span id="ticket-label" class="ticket-label"></span>
+        <span id="ticket-text" class="ticket-text"></span>
+      </div>
+      <div class="box" aria-hidden="true"><span class="slot"></span><span class="mark">くじ</span></div>
+    </div>
+    <p id="child-msg" class="child-msg" role="status"></p>
+    <button id="draw" class="btn primary draw" type="button" disabled>くじを引く</button>
+    <div class="card" id="mine-card" hidden><h2>自分の結果</h2><ul id="mine" class="list"></ul></div>
+    <div class="card"><h2>みんなの結果</h2><ul id="child-feed" class="list"></ul></div>
+    <button id="leave" class="btn text" type="button">退出する</button>
+  </section>
+</main>
+
+<div id="confetti" class="confetti" aria-hidden="true"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js" integrity="sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu" crossorigin="anonymous"></script>
+<script src="kuji.js"></script>
+</body>
+</html>
